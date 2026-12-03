@@ -1,5 +1,5 @@
 ---
-title: "Hello, Sendo Bowling Lab"
+title: Hello, Sendo Bowling Lab
 publishedAt: 2026-11-20
 description: ボウリングについての考えを記録していくサイト「Sendo Bowling Lab」を始めました。
 thumbnail: media:hello/avatar.png
