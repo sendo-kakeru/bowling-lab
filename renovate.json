@@ -16,7 +16,7 @@
 		},
 		{
 			"groupName": "cloudflare",
-			"matchPackageNames": ["wrangler", "@cloudflare/*"]
+			"matchPackageNames": ["cf", "@cloudflare/*"]
 		},
 		{
 			"groupName": "fontsource",
