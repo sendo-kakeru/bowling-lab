@@ -192,13 +192,13 @@ manifest の役割:
 
 ## バケットを作るとき
 
-バケットの作成は `wrangler.jsonc` の定義に乗せられるが、次の 3 つは別の作業になる。
+バケットは `cf r2 buckets create` かダッシュボードで作る。`cloudflare.config.ts` にバインディングを書いても作られない（Worker のコードがないアセットだけの構成では、`cf deploy` がリソースの自動作成を飛ばす）。次の 3 つも別の作業になる。
 
-- 独自ドメインの紐付けと公開設定: `wrangler r2 bucket domain add` かダッシュボードで行う。`r2.dev` の URL は開発用なので使わない
+- 独自ドメインの紐付けと公開設定: `cf r2 buckets domains custom create` かダッシュボードで行う。`r2.dev` の URL は開発用なので使わない
 - Image Transformations の有効化: `sendo.page` のゾーンで 1 回だけ行う
 - アップロード用の API トークンの発行: このバケット限定の読み書き。手元の `.env` に置く
 
-このバケットはサイト本体からは使わない（配信は独自ドメイン経由、アップロードは手元の CLI から）。`wrangler.jsonc` にバインディングとして書くのは、バケットを作らせる目的だけになる。
+このバケットはサイト本体からは使わない（配信は独自ドメイン経由、アップロードは手元の CLI から）ので、`cloudflare.config.ts` にバインディングは書かない。
 
 ## バケットができるまで
 

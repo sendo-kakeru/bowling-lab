@@ -27,7 +27,8 @@ pnpm-debug.log*
 media/inbox/
 media/uploaded/
 
-# wrangler dev のローカル状態
+# cf のデプロイ用の出力と、作業用の一時ファイル
+.cloudflare/
 .wrangler/
 
 # Storybook のビルド出力

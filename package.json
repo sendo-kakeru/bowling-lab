@@ -2,9 +2,9 @@
 	"name": "bowling-lab",
 	"type": "module",
 	"version": "0.0.1",
-	"packageManager": "pnpm@12.25.1",
+	"packageManager": "pnpm@12.28.0",
 	"engines": {
-		"node": "26.14.0"
+		"node": "26.15.0"
 	},
 	"scripts": {
 		"dev": "astro dev",
@@ -41,15 +41,15 @@
 	"devDependencies": {
 		"@astrojs/ts-content-mapper": "^0.2.0",
 		"@aws-sdk/client-s3": "^3.1169.0",
-		"@biomejs/biome": "2.6.9",
-		"@storybook-astro/framework": "^1.16.0",
-		"@storybook/builder-vite": "^10.6.7",
+		"@biomejs/biome": "2.6.10",
+		"@storybook-astro/framework": "^2.0.0",
+		"@storybook/builder-vite": "^11.0.0",
 		"@types/fontkit": "^2.0.9",
 		"@types/hast": "^3.0.5",
-		"storybook": "^10.6.7",
-		"storybook-addon-pseudo-states": "^10.6.7",
+		"cf": "^1.0.0",
+		"storybook": "^11.0.0",
+		"storybook-addon-pseudo-states": "^11.0.0",
 		"typescript": "7.1.0-dev.20261202.1",
-		"vitest": "^5.1.0",
-		"wrangler": "^4.162.0"
+		"vitest": "^5.1.0"
 	}
 }

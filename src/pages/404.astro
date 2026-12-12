@@ -3,7 +3,7 @@ import ErrorPage from "../components/ErrorPage.astro";
 import Base from "../layouts/Base.astro";
 
 /*
-  配信側（wrangler.jsonc の not_found_handling: "404-page"）が、無い URL に dist/404.html を返す。
+  配信側（cloudflare.config.ts の notFoundHandling: "404-page"）が、無い URL に dist/404.html を返す。
   サイトマップには @astrojs/sitemap が 404 を載せない。
 */
 ---

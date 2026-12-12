@@ -1,5 +1,6 @@
 # 依存のビルドスクリプトは、必要なものだけ許可する
-# esbuild と workerd は wrangler（デプロイとローカルでの配信確認）が使う
+# esbuild は Vite（Astro、Vitest）と Storybook が使う
+# workerd は cf の依存として入る。デプロイでは使わないので許可しない（行ごと消すと pnpm がインストールを止める）
 allowBuilds:
   esbuild: true
-  workerd: true
+  workerd: false
