@@ -42,7 +42,7 @@
 		"@astrojs/ts-content-mapper": "^0.2.0",
 		"@aws-sdk/client-s3": "^3.1169.0",
 		"@biomejs/biome": "2.6.10",
-		"@storybook-astro/framework": "^1.16.0",
+		"@storybook-astro/framework": "^2.0.0",
 		"@storybook/builder-vite": "^11.0.0",
 		"@types/fontkit": "^2.0.9",
 		"@types/hast": "^3.0.5",
