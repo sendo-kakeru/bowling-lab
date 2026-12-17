@@ -23,7 +23,7 @@
 		"build-storybook": "storybook build"
 	},
 	"dependencies": {
-		"@astrojs/markdown-satteri": "^0.4.10",
+		"@astrojs/markdown-satteri": "^0.5.0",
 		"@astrojs/rss": "^4.0.19",
 		"@astrojs/sitemap": "^3.7.5",
 		"@fontsource/barlow-condensed": "^5.3.0",
