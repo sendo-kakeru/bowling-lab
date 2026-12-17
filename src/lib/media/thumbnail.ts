@@ -41,8 +41,7 @@ function findFirstMediaPath({
 }
 
 export type Thumbnail =
-	| { source: "frontmatter" | "body"; image: StillImage }
-	| { source: "default" };
+	{ source: "frontmatter" | "body"; image: StillImage } | { source: "default" };
 
 /** サムネイルを決める。フロントマター、本文の最初の画像、既定の画像の順 */
 export function decideThumbnail({
