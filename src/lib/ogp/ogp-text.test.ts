@@ -77,6 +77,13 @@ describe("記事のタイトル", () => {
 		});
 	});
 
+	test("和文は文節の途中で改行しない", () => {
+		const { lines } = fitTitle({
+			title: "ローダウン初学者よ、家の練習環境を整えろ",
+		});
+		expect(lines).toEqual(["ローダウン初学者よ、家の", "練習環境を整えろ"]);
+	});
+
 	test("英数字の語は途中で改行しない", () => {
 		const { lines } = fitTitle({ title: `${kana({ length: 13 })} Storm` });
 		expect(lines).toEqual([kana({ length: 13 }), "Storm"]);
