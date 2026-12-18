@@ -6,6 +6,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import { embedPlugin } from "./src/lib/markdown/embed.ts";
 import { lineBreakPlugin } from "./src/lib/markdown/line-break-plugin.ts";
 import { createMediaPlugin } from "./src/lib/markdown/media-plugin.ts";
+import { phraseBreakPlugin } from "./src/lib/markdown/phrase-break-plugin.ts";
 import { sourceDigest } from "./src/lib/markdown/source-digest.ts";
 import { tablePlugin } from "./src/lib/markdown/table-plugin.ts";
 import { getMediaManifest } from "./src/lib/media/media-manifest.ts";
@@ -57,6 +58,10 @@ export default defineConfig({
 				withSourceDigest({
 					path: "./src/lib/markdown/table-plugin.ts",
 					plugin: tablePlugin,
+				}),
+				withSourceDigest({
+					path: "./src/lib/markdown/phrase-break-plugin.ts",
+					plugin: phraseBreakPlugin,
 				}),
 			],
 			mdastPlugins: [
