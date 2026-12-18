@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import type { TocItem } from "../../lib/content/post";
+import Phrases from "../Phrases.astro";
 
 /*
   目次「ON THIS LANE · 目次」。variant は side（PC の右の列）と collapsible（1023px 以下で本文の上に折りたたむ details）。
@@ -40,7 +41,9 @@ const Heading = isCollapsible ? "summary" : "p";
 					<li class="item" data-depth={item.depth}>
 						<a class="link" href={`#${item.id}`}>
 							<span aria-hidden="true" class="mark" />
-							<span>{item.text}</span>
+							<span>
+								<Phrases text={item.text} />
+							</span>
 						</a>
 					</li>
 				))}

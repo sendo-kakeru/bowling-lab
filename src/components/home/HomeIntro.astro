@@ -4,6 +4,7 @@ import { SITE_TAGLINE, SITE_TITLE } from "../../consts";
 import type { Post } from "../../lib/content/get-posts";
 import Button from "../Button.astro";
 import Card from "../Card.astro";
+import Phrases from "../Phrases.astro";
 import Spats from "../Spats.astro";
 
 /*
@@ -21,7 +22,7 @@ const { firstPost, class: className, ...rest } = Astro.props;
 <Card {...rest} class:list={["home-intro", className]}>
 	<Spats size="small" />
 	<h1 class="title">{SITE_TITLE}</h1>
-	<p class="tagline">{SITE_TAGLINE}</p>
+	<p class="tagline"><Phrases text={SITE_TAGLINE} /></p>
 	{firstPost && (
 		<Button href={`/posts/${firstPost.slug}`} variant="outline">
 			はじめての方へ
@@ -57,7 +58,6 @@ const { firstPost, class: className, ...rest } = Astro.props;
 	font-size: var(--font-size-14);
 	line-height: 1.75;
 	text-wrap: balance;
-	word-break: auto-phrase;
 }
 
 @media (width >= 768px) {

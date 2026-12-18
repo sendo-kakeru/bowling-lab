@@ -4,6 +4,7 @@ import type { GetStaticPaths } from "astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import Card from "../../components/Card.astro";
 import JsonLd from "../../components/JsonLd.astro";
+import Phrases from "../../components/Phrases.astro";
 import TableOfContents from "../../components/post/TableOfContents.astro";
 import { INSTAGRAM_URL, SITE_AUTHOR } from "../../consts";
 import Base from "../../layouts/Base.astro";
@@ -77,7 +78,7 @@ const blogPosting = {
 				>
 					{formatDotDate({ date: post.publishedAt })}
 				</time>
-				<h1 class="post-title text-title">{post.title}</h1>
+				<h1 class="post-title text-title"><Phrases text={post.title} /></h1>
 				{post.lead !== undefined && <p class="post-lead">{post.lead}</p>}
 			</header>
 
@@ -128,7 +129,9 @@ const blogPosting = {
 							<span class="post-nav-label text-label">
 								<span aria-hidden="true">←</span> PREV FRAME
 							</span>
-							<span class="post-nav-title">{older.title}</span>
+							<span class="post-nav-title">
+								<Phrases text={older.title} />
+							</span>
 						</a>
 					)}
 					{newer && (
@@ -141,7 +144,9 @@ const blogPosting = {
 							<span class="post-nav-label text-label">
 								NEXT FRAME <span aria-hidden="true">→</span>
 							</span>
-							<span class="post-nav-title">{newer.title}</span>
+							<span class="post-nav-title">
+								<Phrases text={newer.title} />
+							</span>
 						</a>
 					)}
 				</nav>

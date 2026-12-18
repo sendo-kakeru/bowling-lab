@@ -4,6 +4,7 @@ import type { Post } from "../lib/content/get-posts";
 import { formatDotDate, formatIsoDate } from "../lib/date";
 import { getThumbnailImage } from "../lib/media/thumbnail";
 import Card from "./Card.astro";
+import Phrases from "./Phrases.astro";
 
 /*
   記事一覧とホームの記事カード。左に画像、右にタイトルと公開日（768px 以上は抜粋も）。
@@ -80,7 +81,9 @@ const imgAttributes = {
 	</div>
 	<div class="body">
 		<Heading class="title">
-			<a class="link" href={`/posts/${post.slug}`}>{post.title}</a>
+			<a class="link" href={`/posts/${post.slug}`}>
+				<Phrases text={post.title} />
+			</a>
 		</Heading>
 		{layout === "row" && post.description && (
 			<p class="excerpt">{post.description}</p>

@@ -41,7 +41,8 @@
 
 	/*
 	  和文は字のどこでも改行できるので、balance だと語の途中で折れる。字の間では改行せず、
-	  文節の間の <wbr>（phrase-break-plugin.ts）と空白でだけ改行する
+	  文節の間の <wbr>（phrase-break-plugin.ts、Phrases.astro）と空白でだけ改行する。
+	  word-break: auto-phrase なら <wbr> は要らないが、iOS Safari が対応していない
 	*/
 	:where(h1, h2, h3, h4, h5, h6) {
 		text-wrap: balance;

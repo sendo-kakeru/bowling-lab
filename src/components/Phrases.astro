@@ -1,0 +1,32 @@
+---
+import { splitPhrases } from "../lib/phrases";
+
+/*
+  文を文節の間に <wbr> を挟んで出し、そこと空白でだけ改行させる
+*/
+
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+---
+
+<span class="phrases">
+	{splitPhrases({ text }).map((phrase, index) =>
+		index === 0 ? (
+			phrase
+		) : (
+			<>
+				<wbr />
+				{phrase}
+			</>
+		),
+	)}
+</span>
+
+<style>
+.phrases {
+	word-break: keep-all;
+}
+</style>

@@ -1,6 +1,7 @@
 ---
 import Breadcrumb from "../components/Breadcrumb.astro";
 import Card from "../components/Card.astro";
+import Phrases from "../components/Phrases.astro";
 import { INSTAGRAM_URL } from "../consts";
 import Base from "../layouts/Base.astro";
 ---
@@ -24,7 +25,7 @@ import Base from "../layouts/Base.astro";
 					Lab（以下「本サイト」）での、読者の情報の扱いを次のとおり定めます。
 				</p>
 
-				<h2>アクセス解析ツールについて</h2>
+				<h2><Phrases text="アクセス解析ツールについて" /></h2>
 				<p>
 					本サイトは、Google が提供するアクセス解析ツール「Google
 					アナリティクス」を利用しています。Google アナリティクスは Cookie
@@ -46,7 +47,7 @@ import Base from "../layouts/Base.astro";
 					>を使うと、情報の収集を止められます。
 				</p>
 
-				<h2>Google Search Console について</h2>
+				<h2><Phrases text="Google Search Console について" /></h2>
 				<p>
 					本サイトは、Google 検索での表示のされ方を確かめるため、Google Search
 					Console を利用しています。Search Console
@@ -54,7 +55,7 @@ import Base from "../layouts/Base.astro";
 					Search Console に送ることはありません。
 				</p>
 
-				<h2>広告について</h2>
+				<h2><Phrases text="広告について" /></h2>
 				<p>
 					本サイトでは、Google AdSense
 					などの第三者配信の広告サービスを利用することがあります。広告配信事業者は、読者の興味に合った広告を出すため、Cookie
@@ -74,18 +75,18 @@ import Base from "../layouts/Base.astro";
 					>」を見てください。
 				</p>
 
-				<h2>Cookie を無効にするには</h2>
+				<h2><Phrases text="Cookie を無効にするには" /></h2>
 				<p>
 					ブラウザの設定で Cookie
 					を無効にできます。無効にしても、本サイトの記事はこれまでどおり読めます。
 				</p>
 
-				<h2>このポリシーの変更</h2>
+				<h2><Phrases text="このポリシーの変更" /></h2>
 				<p>
 					使うサービスや法令が変わったときは、このページを改めます。改めた内容は、このページに載せた時点から効力を持ちます。
 				</p>
 
-				<h2>お問い合わせ</h2>
+				<h2><Phrases text="お問い合わせ" /></h2>
 				<p>
 					このポリシーについてのお問い合わせは、<a href={INSTAGRAM_URL}
 						>Instagram（@sendo_bowling）</a
