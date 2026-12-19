@@ -5,7 +5,7 @@ import MemoSlip from "../MemoSlip.astro";
 import SectionHead from "./SectionHead.astro";
 
 /*
-  ホームのメモ（MEMOS）。板に貼ったメモとして 1 枚おきに逆へ少し傾け、
+  ホームのメモ（MEMOS）。板に貼ったメモとして、
   ピン留めしたメモは画鋲（MemoSlip）で、それ以外はテープで留める
 */
 
@@ -34,10 +34,7 @@ const { memos, class: className, ...rest } = Astro.props;
 		<ol class="list">
 			{memos.map((memo) => (
 				<li>
-					<MemoSlip
-						class:list={["memo", { taped: !memo.pinned }]}
-						memo={memo}
-					/>
+					<MemoSlip class:list={{ taped: !memo.pinned }} memo={memo} />
 				</li>
 			))}
 		</ol>
@@ -78,14 +75,6 @@ const { memos, class: className, ...rest } = Astro.props;
 	box-shadow: 0 1px 2px color-mix(in srgb, var(--color-shadow) 15%, transparent);
 	translate: -50% 0;
 	rotate: -3deg;
-}
-
-.list > li:nth-child(odd) .memo {
-	rotate: -0.8deg;
-}
-
-.list > li:nth-child(even) .memo {
-	rotate: 0.9deg;
 }
 
 .empty {
