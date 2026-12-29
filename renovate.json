@@ -22,6 +22,10 @@
 			"groupName": "fontsource",
 			"matchPackageNames": ["@fontsource/*"]
 		},
+		{
+			"groupName": "satteri",
+			"matchPackageNames": ["satteri", "@astrojs/markdown-satteri"]
+		},
 		{ "groupName": "node", "matchDepNames": ["node"] },
 		{ "groupName": "pnpm", "matchDepNames": ["pnpm"] }
 	],
