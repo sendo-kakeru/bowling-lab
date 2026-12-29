@@ -23,7 +23,6 @@
 			"matchPackageNames": ["@fontsource/*"]
 		},
 		{
-			"description": "@astrojs/markdown-satteri は satteri に依存するので、satteri だけ上がって型が 2 つに分かれないよう一緒に上げる。astro のグループより後に置いて上書きする",
 			"groupName": "satteri",
 			"matchPackageNames": ["satteri", "@astrojs/markdown-satteri"]
 		},
