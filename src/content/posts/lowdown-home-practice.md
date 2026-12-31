@@ -1,8 +1,8 @@
 ---
 title: ローダウン初学者よ、家の練習環境を整えろ
 publishedAt: 2026-11-30
-description: ローダウン習得の序盤は、家でどれだけ質の高い練習ができるかが大事だと感じています。私がたどり着いた「庭で中古ボールを投げる」練習環境を紹介します。
 # 以下は省略可
+# description: 概要文
 # thumbnail: media:2026/example/photo.jpg
 ---
 
