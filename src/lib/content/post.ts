@@ -1,7 +1,10 @@
-import { extractFrontmatter } from "astro/markdown";
+import { extractFrontmatter, parseFrontmatter } from "astro/markdown";
 import { type DefaultTreeAdapterMap, parseFragment } from "parse5";
 import * as v from "valibot";
+import { errorMessage } from "../error.ts";
 import { parseMediaRef } from "../media/media.ts";
+import type { MediaManifest } from "../media/media-manifest.ts";
+import { decideThumbnail, type Thumbnail } from "../media/thumbnail.ts";
 import { strictFrontmatter } from "./frontmatter.ts";
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -72,6 +75,44 @@ export const PostFrontmatterSchema = strictFrontmatter({
 		title: v.pipe(v.string(), v.nonEmpty("title を書く")),
 	},
 });
+
+interface PostMeta
+	extends Omit<v.InferOutput<typeof PostFrontmatterSchema>, "thumbnail"> {
+	thumbnail: Thumbnail;
+}
+
+/** 記事の md を検証し、フロントマターの項目とサムネイルを返す。誤りは filePath を添えて投げる */
+export function parsePostMeta({
+	filePath,
+	source,
+	manifest,
+}: {
+	filePath: string;
+	source: string;
+	manifest: MediaManifest;
+}): PostMeta {
+	try {
+		const { frontmatter, content } = parseFrontmatter(source);
+		const result = v.safeParse(PostFrontmatterSchema, {
+			...frontmatter,
+			publishedAt: readPublishedAtSource({ source }) ?? frontmatter.publishedAt,
+		});
+		if (!result.success) {
+			throw new Error(
+				`フロントマターが正しくない\n${v.summarize(result.issues)}`,
+			);
+		}
+		const { thumbnail, ...meta } = result.output;
+		return {
+			...meta,
+			thumbnail: decideThumbnail({ manifest, markdown: content, thumbnail }),
+		};
+	} catch (error) {
+		throw new Error(`${filePath}: ${errorMessage({ error })}`, {
+			cause: error,
+		});
+	}
+}
 
 /** `_` は下書きの印。残りは英小文字・数字・ハイフンだけ */
 const SLUG_REGEX = /^_?[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -172,6 +213,17 @@ function isFootnote({ node }: { node: HtmlNode }): boolean {
 	);
 }
 
+export const LINK_CARD_CLASS = "link-card";
+
+function isLinkCard({ node }: { node: HtmlNode }): boolean {
+	return (
+		"attrs" in node &&
+		node.attrs.some(
+			({ name, value }) => name === "class" && value === LINK_CARD_CLASS,
+		)
+	);
+}
+
 /**
  * HTML の文を、空白を 1 つに詰めて返す。タグは正規表現ではなく構文として読む。
  * 属性値の中の `>` やコメントで切れ目を誤らないため
@@ -207,11 +259,14 @@ const EXCERPT_LENGTH = 120;
 
 const graphemeSegmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
 
-/** description がないときの抜粋。コード、見出し、表、脚注は除く */
+/** description がないときの抜粋。コード、見出し、表、脚注、リンクカードは除く */
 export function getExcerpt({ html }: { html: string }): string {
 	const text = htmlToText({
 		html,
-		skip: (node) => NON_PROSE_TAGS.has(node.nodeName) || isFootnote({ node }),
+		skip: (node) =>
+			NON_PROSE_TAGS.has(node.nodeName) ||
+			isFootnote({ node }) ||
+			isLinkCard({ node }),
 	});
 	// 書記素で数える。結合した絵文字の途中で切らないため
 	const chars = Array.from(

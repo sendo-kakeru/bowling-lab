@@ -1,5 +1,5 @@
-import type { Element, ElementContent } from "hast";
-import { defineHastPlugin } from "satteri";
+import type { Element } from "hast";
+import { defineHastPlugin, type HastVisitorContext } from "satteri";
 
 /*
   URL だけの段落を、YouTube と Instagram の埋め込みに置き換える。
@@ -131,14 +131,20 @@ function toEmbedElement({ embed }: { embed: Embed }): Element {
 	};
 }
 
-/** 段落の中身が URL のリンク 1 つだけ（URL をそのまま書いた行）なら、その URL を返す */
-function readBareUrl({
-	children,
+/**
+ * 本文の直下の段落で、中身が URL のリンク 1 つだけ（URL をそのまま書いた行）なら、その URL を返す。
+ * 引用やリストの中の URL は、リンクのまま残すので返さない
+ */
+export function readBareUrl({
+	paragraph,
+	ctx,
 }: {
-	children: readonly ElementContent[];
+	paragraph: Readonly<Element>;
+	ctx: HastVisitorContext;
 }): string | undefined {
-	if (children.length !== 1) return undefined;
-	const [link] = children;
+	if (ctx.parent(paragraph).type !== "root") return undefined;
+	if (paragraph.children.length !== 1) return undefined;
+	const [link] = paragraph.children;
 	if (link?.type !== "element" || link.tagName !== "a") return undefined;
 	const href = link.properties.href;
 	if (typeof href !== "string") return undefined;
@@ -153,9 +159,7 @@ export const embedPlugin = defineHastPlugin({
 	element: {
 		filter: ["p"],
 		visit(node, ctx) {
-			// 引用やリストの中の URL はリンクのまま残す
-			if (ctx.parent(node)?.type !== "root") return;
-			const href = readBareUrl({ children: node.children });
+			const href = readBareUrl({ ctx, paragraph: node });
 			const embed = href === undefined ? undefined : parseEmbed({ href });
 			if (embed) ctx.replaceNode(node, toEmbedElement({ embed }));
 		},

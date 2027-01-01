@@ -1,17 +1,15 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import { readFile } from "node:fs/promises";
 import * as v from "valibot";
-import { errorMessage } from "../error";
 import { getMediaManifest } from "../media/media-manifest";
-import { decideThumbnail, type Thumbnail } from "../media/thumbnail";
+import type { Thumbnail } from "../media/thumbnail";
 import {
 	comparePosts,
 	getExcerpt,
 	getToc,
-	PostFrontmatterSchema,
 	type PostSlug,
+	parsePostMeta,
 	parsePostSlug,
-	readPublishedAtSource,
 	type TocItem,
 } from "./post";
 
@@ -36,44 +34,22 @@ const HeadingsSchema = v.array(
 	v.object({ depth: v.number(), slug: v.string(), text: v.string() }),
 );
 
-/** 本番では下書きを検証せずに除く。書きかけのフロントマターでビルドを落とさないため */
 async function toPost({
 	entry,
 }: {
 	entry: CollectionEntry<"posts">;
-}): Promise<Post | undefined> {
+}): Promise<Post> {
 	const { filePath } = entry;
 	if (!filePath || !entry.rendered) {
 		throw new Error(`記事のファイルを読めない: ${entry.id}`);
 	}
 	const { slug, isDraft } = parsePostSlug({ filePath });
-	if (isDraft && import.meta.env.PROD) return undefined;
-
-	const source = await readFile(filePath, "utf8");
-	const result = v.safeParse(PostFrontmatterSchema, {
-		...entry.data,
-		publishedAt: readPublishedAtSource({ source }) ?? entry.data.publishedAt,
+	const { title, description, publishedAt, thumbnail } = parsePostMeta({
+		filePath,
+		manifest: getMediaManifest(),
+		source: await readFile(filePath, "utf8"),
 	});
-	if (!result.success) {
-		throw new Error(
-			`記事のフロントマターが正しくない: ${filePath}\n${v.summarize(result.issues)}`,
-		);
-	}
-	const { title, description, publishedAt, thumbnail } = result.output;
 	const { html, metadata } = entry.rendered;
-	let decided: Thumbnail;
-	try {
-		decided = decideThumbnail({
-			manifest: getMediaManifest(),
-			markdown: entry.body ?? "",
-			thumbnail,
-		});
-	} catch (error) {
-		throw new Error(`${filePath}: ${errorMessage({ error })}`, {
-			cause: error,
-		});
-	}
-
 	return {
 		description: description ?? (getExcerpt({ html }) || undefined),
 		entry,
@@ -81,7 +57,7 @@ async function toPost({
 		lead: description || undefined,
 		publishedAt,
 		slug,
-		thumbnail: decided,
+		thumbnail,
 		title,
 		toc: getToc({
 			headings: v.parse(HeadingsSchema, metadata?.headings ?? []),
@@ -93,5 +69,5 @@ async function toPost({
 export async function getPosts(): Promise<Post[]> {
 	const entries = await getCollection("posts");
 	const posts = await Promise.all(entries.map((entry) => toPost({ entry })));
-	return posts.filter((post) => post !== undefined).toSorted(comparePosts);
+	return posts.toSorted(comparePosts);
 }
