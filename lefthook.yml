@@ -1,0 +1,6 @@
+pre-commit:
+  jobs:
+    - name: link-cards
+      glob: "src/content/{posts,memos}/*.md"
+      # stage_fixed が足すのはコミット対象の md だけなので、JSON は自分で足す
+      run: pnpm link:fetch && git add src/data/link-cards.json

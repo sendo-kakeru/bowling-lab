@@ -1,6 +1,8 @@
 # 依存のビルドスクリプトは、必要なものだけ許可する
 # esbuild は Vite（Astro、Vitest）と Storybook が使う
+# lefthook は、インストールのときに Git のフックを入れる（CI では入れない）
 # workerd は cf の依存として入る。デプロイでは使わないので許可しない（行ごと消すと pnpm がインストールを止める）
 allowBuilds:
   esbuild: true
+  lefthook: true
   workerd: false
