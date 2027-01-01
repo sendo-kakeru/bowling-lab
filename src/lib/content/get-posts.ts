@@ -1,17 +1,15 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import { readFile } from "node:fs/promises";
 import * as v from "valibot";
-import { errorMessage } from "../error";
 import { getMediaManifest } from "../media/media-manifest";
-import { decideThumbnail, type Thumbnail } from "../media/thumbnail";
+import type { Thumbnail } from "../media/thumbnail";
 import {
 	comparePosts,
 	getExcerpt,
 	getToc,
-	PostFrontmatterSchema,
 	type PostSlug,
+	parsePostMeta,
 	parsePostSlug,
-	readPublishedAtSource,
 	type TocItem,
 } from "./post";
 
@@ -49,31 +47,12 @@ async function toPost({
 	const { slug, isDraft } = parsePostSlug({ filePath });
 	if (isDraft && import.meta.env.PROD) return undefined;
 
-	const source = await readFile(filePath, "utf8");
-	const result = v.safeParse(PostFrontmatterSchema, {
-		...entry.data,
-		publishedAt: readPublishedAtSource({ source }) ?? entry.data.publishedAt,
+	const { title, description, publishedAt, thumbnail } = parsePostMeta({
+		filePath,
+		manifest: getMediaManifest(),
+		source: await readFile(filePath, "utf8"),
 	});
-	if (!result.success) {
-		throw new Error(
-			`記事のフロントマターが正しくない: ${filePath}\n${v.summarize(result.issues)}`,
-		);
-	}
-	const { title, description, publishedAt, thumbnail } = result.output;
 	const { html, metadata } = entry.rendered;
-	let decided: Thumbnail;
-	try {
-		decided = decideThumbnail({
-			manifest: getMediaManifest(),
-			markdown: entry.body ?? "",
-			thumbnail,
-		});
-	} catch (error) {
-		throw new Error(`${filePath}: ${errorMessage({ error })}`, {
-			cause: error,
-		});
-	}
-
 	return {
 		description: description ?? (getExcerpt({ html }) || undefined),
 		entry,
@@ -81,7 +60,7 @@ async function toPost({
 		lead: description || undefined,
 		publishedAt,
 		slug,
-		thumbnail: decided,
+		thumbnail,
 		title,
 		toc: getToc({
 			headings: v.parse(HeadingsSchema, metadata?.headings ?? []),

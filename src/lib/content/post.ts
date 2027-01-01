@@ -1,7 +1,10 @@
-import { extractFrontmatter } from "astro/markdown";
+import { extractFrontmatter, parseFrontmatter } from "astro/markdown";
 import { type DefaultTreeAdapterMap, parseFragment } from "parse5";
 import * as v from "valibot";
+import { errorMessage } from "../error.ts";
 import { parseMediaRef } from "../media/media.ts";
+import type { MediaManifest } from "../media/media-manifest.ts";
+import { decideThumbnail, type Thumbnail } from "../media/thumbnail.ts";
 import { strictFrontmatter } from "./frontmatter.ts";
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -72,6 +75,44 @@ export const PostFrontmatterSchema = strictFrontmatter({
 		title: v.pipe(v.string(), v.nonEmpty("title を書く")),
 	},
 });
+
+interface PostMeta
+	extends Omit<v.InferOutput<typeof PostFrontmatterSchema>, "thumbnail"> {
+	thumbnail: Thumbnail;
+}
+
+/** 記事の md を検証し、フロントマターの項目とサムネイルを返す。誤りは filePath を添えて投げる */
+export function parsePostMeta({
+	filePath,
+	source,
+	manifest,
+}: {
+	filePath: string;
+	source: string;
+	manifest: MediaManifest;
+}): PostMeta {
+	try {
+		const { frontmatter, content } = parseFrontmatter(source);
+		const result = v.safeParse(PostFrontmatterSchema, {
+			...frontmatter,
+			publishedAt: readPublishedAtSource({ source }) ?? frontmatter.publishedAt,
+		});
+		if (!result.success) {
+			throw new Error(
+				`フロントマターが正しくない\n${v.summarize(result.issues)}`,
+			);
+		}
+		const { thumbnail, ...meta } = result.output;
+		return {
+			...meta,
+			thumbnail: decideThumbnail({ manifest, markdown: content, thumbnail }),
+		};
+	} catch (error) {
+		throw new Error(`${filePath}: ${errorMessage({ error })}`, {
+			cause: error,
+		});
+	}
+}
 
 /** `_` は下書きの印。残りは英小文字・数字・ハイフンだけ */
 const SLUG_REGEX = /^_?[a-z0-9]+(?:-[a-z0-9]+)*$/;
