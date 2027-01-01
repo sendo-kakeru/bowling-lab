@@ -4,3 +4,10 @@ pre-commit:
       glob: "src/content/{posts,memos}/*.md"
       # stage_fixed が足すのはコミット対象の md だけなので、JSON は自分で足す
       run: pnpm link:fetch && git add src/data/link-cards.json
+
+post-commit:
+  jobs:
+    # git commit <ファイル> では、pre-commit の git add がそのコミットにしか効かない。
+    # 足し直さないと、次のコミットで JSON が古い内容に戻る
+    - name: link-cards
+      run: git add src/data/link-cards.json
