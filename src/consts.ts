@@ -26,6 +26,8 @@ export const LIST_PER_PAGE = 20;
 export const POST_DIR = "src/content/posts";
 export const MEMO_DIR = "src/content/memos";
 
+export const SITE_ORIGIN = "https://bowling.sendo.page";
+
 /** 画像と動画を配信するドメイン（R2）。設計は docs/design/media.md */
 export const MEDIA_ORIGIN = "https://bowling-media.sendo.page";
 

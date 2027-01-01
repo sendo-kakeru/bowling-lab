@@ -3,8 +3,10 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
+import { SITE_ORIGIN } from "./src/consts.ts";
 import { embedPlugin } from "./src/lib/markdown/embed.ts";
 import { lineBreakPlugin } from "./src/lib/markdown/line-break-plugin.ts";
+import { createLinkCardPlugin } from "./src/lib/markdown/link-card-plugin.ts";
 import { createMediaPlugin } from "./src/lib/markdown/media-plugin.ts";
 import { sourceDigest } from "./src/lib/markdown/source-digest.ts";
 import { tablePlugin } from "./src/lib/markdown/table-plugin.ts";
@@ -55,6 +57,13 @@ export default defineConfig({
 					plugin: embedPlugin,
 				}),
 				withSourceDigest({
+					path: "./src/lib/markdown/link-card-plugin.ts",
+					plugin: createLinkCardPlugin({
+						manifest: getMediaManifest(),
+						root: import.meta.dirname,
+					}),
+				}),
+				withSourceDigest({
 					path: "./src/lib/markdown/table-plugin.ts",
 					plugin: tablePlugin,
 				}),
@@ -73,7 +82,7 @@ export default defineConfig({
 		// コードは色を付けず、prose.css の明るい地と本文の色で出す（Shiki は style 属性で地の色を上書きする）
 		syntaxHighlight: false,
 	},
-	site: "https://bowling.sendo.page",
+	site: SITE_ORIGIN,
 	// URL は末尾スラッシュなしで統一する（/posts、/posts/page/2）。
 	// 既定のままだと canonical とサイトマップだけ /posts/ になり、サイト内リンクと食い違う。
 	// 出力は posts/index.html のままなので、配信側でもスラッシュなしで返す設定が要る（docs/design/content.md）

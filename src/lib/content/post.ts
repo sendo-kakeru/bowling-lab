@@ -213,6 +213,17 @@ function isFootnote({ node }: { node: HtmlNode }): boolean {
 	);
 }
 
+export const LINK_CARD_CLASS = "link-card";
+
+function isLinkCard({ node }: { node: HtmlNode }): boolean {
+	return (
+		"attrs" in node &&
+		node.attrs.some(
+			({ name, value }) => name === "class" && value === LINK_CARD_CLASS,
+		)
+	);
+}
+
 /**
  * HTML の文を、空白を 1 つに詰めて返す。タグは正規表現ではなく構文として読む。
  * 属性値の中の `>` やコメントで切れ目を誤らないため
@@ -248,11 +259,14 @@ const EXCERPT_LENGTH = 120;
 
 const graphemeSegmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
 
-/** description がないときの抜粋。コード、見出し、表、脚注は除く */
+/** description がないときの抜粋。コード、見出し、表、脚注、リンクカードは除く */
 export function getExcerpt({ html }: { html: string }): string {
 	const text = htmlToText({
 		html,
-		skip: (node) => NON_PROSE_TAGS.has(node.nodeName) || isFootnote({ node }),
+		skip: (node) =>
+			NON_PROSE_TAGS.has(node.nodeName) ||
+			isFootnote({ node }) ||
+			isLinkCard({ node }),
 	});
 	// 書記素で数える。結合した絵文字の途中で切らないため
 	const chars = Array.from(
