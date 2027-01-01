@@ -4,6 +4,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 import { SITE_ORIGIN } from "./src/consts.ts";
+import { LINK_CARDS_PATH } from "./src/lib/content/link-cards.ts";
 import { embedPlugin } from "./src/lib/markdown/embed.ts";
 import { lineBreakPlugin } from "./src/lib/markdown/line-break-plugin.ts";
 import { createLinkCardPlugin } from "./src/lib/markdown/link-card-plugin.ts";
@@ -48,7 +49,18 @@ export default defineConfig({
 			weights: [500, 600, 700, 800],
 		},
 	],
-	integrations: [sitemap()],
+	integrations: [
+		sitemap(),
+		{
+			hooks: {
+				// 開発サーバーは md の変更しか見ない。pnpm link:fetch で取れたタイトルをすぐカードに出す
+				"astro:config:setup": ({ addWatchFile }) => {
+					addWatchFile(new URL(LINK_CARDS_PATH, import.meta.url));
+				},
+			},
+			name: "link-cards",
+		},
+	],
 	markdown: {
 		processor: satteri({
 			hastPlugins: [
