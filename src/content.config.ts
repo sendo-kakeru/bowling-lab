@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { POST_DIR } from "./consts";
+import { DRAFT_PREFIX } from "./lib/content/post";
 import { memoLoader } from "./loaders/memo-loader";
 
 // コレクションには schema を渡さない。検証と型付けは取得関数（Valibot）で行う。
@@ -11,7 +12,7 @@ const posts = defineCollection({
 		base: POST_DIR,
 		// 既定の id は小文字にするなど手を加えるので、ファイル名（スラッグ）とずれる
 		generateId: ({ entry }) => entry.replace(/\.md$/, ""),
-		pattern: "*.md",
+		pattern: import.meta.env.PROD ? `[!${DRAFT_PREFIX}]*.md` : "*.md",
 	}),
 });
 

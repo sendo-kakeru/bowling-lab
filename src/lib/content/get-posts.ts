@@ -34,19 +34,16 @@ const HeadingsSchema = v.array(
 	v.object({ depth: v.number(), slug: v.string(), text: v.string() }),
 );
 
-/** 本番では下書きを検証せずに除く。書きかけのフロントマターでビルドを落とさないため */
 async function toPost({
 	entry,
 }: {
 	entry: CollectionEntry<"posts">;
-}): Promise<Post | undefined> {
+}): Promise<Post> {
 	const { filePath } = entry;
 	if (!filePath || !entry.rendered) {
 		throw new Error(`記事のファイルを読めない: ${entry.id}`);
 	}
 	const { slug, isDraft } = parsePostSlug({ filePath });
-	if (isDraft && import.meta.env.PROD) return undefined;
-
 	const { title, description, publishedAt, thumbnail } = parsePostMeta({
 		filePath,
 		manifest: getMediaManifest(),
@@ -72,5 +69,5 @@ async function toPost({
 export async function getPosts(): Promise<Post[]> {
 	const entries = await getCollection("posts");
 	const posts = await Promise.all(entries.map((entry) => toPost({ entry })));
-	return posts.filter((post) => post !== undefined).toSorted(comparePosts);
+	return posts.toSorted(comparePosts);
 }
