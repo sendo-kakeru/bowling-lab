@@ -1,65 +1,49 @@
 import { describe, expect, test } from "vitest";
-import {
-	mergeTitles,
-	readPageTitle,
-	urlsWithoutTitle,
-} from "./link-cards-plan.ts";
+import { buildLinkCards, readPageTitle } from "./link-cards-plan.ts";
 
-describe("urlsWithoutTitle", () => {
-	test("JSON にない URL と title が空の URL だけを、書いた順に 1 回ずつ返す", () => {
+describe("buildLinkCards", () => {
+	test("取れたタイトル、なければ前回のタイトルを載せ、どちらもない URL は載せない", () => {
 		expect(
-			urlsWithoutTitle({
-				cards: {
-					"https://example.com/empty": { title: "" },
-					"https://example.com/titled": { title: "書いてある" },
-				},
-				urls: [
-					"https://example.com/new",
-					"https://example.com/titled",
-					"https://example.com/empty",
-					"https://example.com/new",
+			buildLinkCards({
+				pages: [
+					{ title: "新しい", url: "https://example.com/changed" },
+					{ title: undefined, url: "https://example.com/failed" },
+					{ title: undefined, url: "https://example.com/unknown" },
 				],
+				previous: {
+					"https://example.com/changed": { title: "古い" },
+					"https://example.com/failed": { title: "前回" },
+				},
 			}),
-		).toEqual(["https://example.com/new", "https://example.com/empty"]);
-	});
-});
-
-describe("mergeTitles", () => {
-	test("書いてあるタイトルは変えない", () => {
-		const cards = { "https://example.com/a": { title: "手で書いた" } };
-
-		expect(
-			mergeTitles({
-				cards,
-				pages: [{ title: "取れた", url: "https://example.com/a" }],
-			}),
-		).toEqual(cards);
-		expect(
-			mergeTitles({
-				cards,
-				pages: [{ title: undefined, url: "https://example.com/a" }],
-			}),
-		).toEqual(cards);
+		).toEqual({
+			"https://example.com/changed": { title: "新しい" },
+			"https://example.com/failed": { title: "前回" },
+		});
 	});
 
-	test("取れたタイトルを足し、取れなかったものは空にして、URL の順に並べる", () => {
-		const merged = mergeTitles({
-			cards: {
-				"https://example.com/a": { title: "" },
-				"https://example.com/c": { title: "手で直した" },
-			},
+	test("もう書かれていない URL は消える", () => {
+		expect(
+			buildLinkCards({
+				pages: [{ title: "A", url: "https://example.com/a" }],
+				previous: { "https://example.com/removed": { title: "消した" } },
+			}),
+		).toEqual({ "https://example.com/a": { title: "A" } });
+	});
+
+	test("URL の順に並べる", () => {
+		const cards = buildLinkCards({
 			pages: [
-				{ title: undefined, url: "https://example.com/d" },
+				{ title: "C", url: "https://example.com/c" },
+				{ title: undefined, url: "https://example.com/a" },
 				{ title: "B", url: "https://example.com/b" },
-				{ title: "A", url: "https://example.com/a" },
 			],
+			previous: { "https://example.com/a": { title: "A" } },
 		});
 
-		expect(Object.entries(merged)).toEqual([
-			["https://example.com/a", { title: "A" }],
-			["https://example.com/b", { title: "B" }],
-			["https://example.com/c", { title: "手で直した" }],
-			["https://example.com/d", { title: "" }],
+		expect(Object.keys(cards)).toEqual([
+			"https://example.com/a",
+			"https://example.com/b",
+			"https://example.com/c",
 		]);
 	});
 });
@@ -94,9 +78,43 @@ describe("readPageTitle", () => {
 			readPageTitle({
 				body: new TextEncoder().encode(html),
 				contentType: "text/html; charset=utf-8",
+				url: "https://example.com/a",
 			}),
 		).toBe(title);
 	});
+
+	test.each([
+		[
+			"英語",
+			"Ema Iwazawa (&#064;iwazawa_e) &#x2022; Instagram photos and videos",
+			"Ema Iwazawa (@iwazawa_e)",
+		],
+		[
+			"日本語",
+			"Ema Iwazawa(&#064;iwazawa_e) &#x2022; Instagram写真と動画",
+			"Ema Iwazawa(@iwazawa_e)",
+		],
+		["いないユーザー", "Instagram", undefined],
+		["ログインの画面", "Login &#x2022; Instagram", undefined],
+		[
+			"ほかのユーザー",
+			"Ema (&#064;iwazawa) &#x2022; Instagram photos and videos",
+			undefined,
+		],
+	])(
+		"Instagram のユーザーページは (@ユーザー名) までを返す: %s",
+		(_, ogTitle, title) => {
+			expect(
+				readPageTitle({
+					body: new TextEncoder().encode(
+						`<meta property="og:title" content="${ogTitle}">`,
+					),
+					contentType: "text/html; charset=utf-8",
+					url: "https://www.instagram.com/iwazawa_e/",
+				}),
+			).toBe(title);
+		},
+	);
 
 	const BOWLING_SHIFT_JIS = [
 		0x83, 0x7b, 0x83, 0x45, 0x83, 0x8a, 0x83, 0x93, 0x83, 0x4f,
@@ -140,7 +158,9 @@ describe("readPageTitle", () => {
 			Buffer.from("</title>"),
 		]);
 
-		expect(readPageTitle({ body, contentType })).toBe("ボウリング");
+		expect(
+			readPageTitle({ body, contentType, url: "https://example.com/a" }),
+		).toBe("ボウリング");
 	});
 
 	test("文字コードが分からず文字化けするタイトルは、返さずに投げる", () => {
@@ -150,8 +170,12 @@ describe("readPageTitle", () => {
 			Buffer.from("</title>"),
 		]);
 
-		expect(() => readPageTitle({ body, contentType: "text/html" })).toThrow(
-			"文字コードが分からない",
-		);
+		expect(() =>
+			readPageTitle({
+				body,
+				contentType: "text/html",
+				url: "https://example.com/a",
+			}),
+		).toThrow("文字コードが分からない");
 	});
 });

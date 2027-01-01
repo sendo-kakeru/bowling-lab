@@ -48,17 +48,40 @@ interface CardContent {
 
 const SITE_HOST = new URL(SITE_ORIGIN).host;
 
-const PLAIN_LINK_HOSTS: ReadonlySet<string> = new Set([
+const INSTAGRAM_HOSTS: ReadonlySet<string> = new Set([
 	"instagram.com",
 	"www.instagram.com",
 ]);
 
+const INSTAGRAM_USER_PATH_REGEX = /^\/([\w.]+)\/?$/;
+
 const POST_PATH_REGEX = /^\/posts\/([^/]+)\/?$/;
+
+/** Instagram のユーザーページの URL なら、小文字にしたユーザー名を返す。ほかの URL なら undefined */
+export function getInstagramUsername({
+	href,
+}: {
+	href: string;
+}): string | undefined {
+	const url = new URL(href);
+	if (!INSTAGRAM_HOSTS.has(url.host)) return undefined;
+	return INSTAGRAM_USER_PATH_REGEX.exec(url.pathname)?.[1]?.toLowerCase();
+}
 
 function toCardTarget({ href }: { href: string }): CardTarget | undefined {
 	const url = new URL(href);
 	if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-	if (parseEmbed({ href }) || PLAIN_LINK_HOSTS.has(url.host)) return undefined;
+	if (parseEmbed({ href })) return undefined;
+	if (INSTAGRAM_HOSTS.has(url.host)) {
+		const username = getInstagramUsername({ href });
+		return username === undefined
+			? undefined
+			: {
+					host: "www.instagram.com",
+					href: `https://www.instagram.com/${username}/`,
+					kind: "external",
+				};
+	}
 	if (url.host !== SITE_HOST) {
 		return { host: url.host, href: url.href, kind: "external" };
 	}
@@ -123,17 +146,9 @@ function readExternalContent({
 	host: string;
 	href: string;
 	root: string;
-}): CardContent {
+}): CardContent | undefined {
 	const card = readLinkCards({ root })[href];
-	if (!card) {
-		throw new Error(
-			`${href} が ${LINK_CARDS_PATH} にない。pnpm link:fetch を実行する`,
-		);
-	}
-	if (card.title === "") {
-		throw new Error(`${href} の title が空。${LINK_CARDS_PATH} に書く`);
-	}
-	return { meta: host, title: card.title };
+	return card && { meta: host, title: card.title };
 }
 
 function toImage({ image }: { image: CardImage }): Element {
@@ -210,7 +225,7 @@ function digestCardSources({ root }: { root: string }): string {
 
 /**
  * URL だけの行をリンクカードにする。root はリポジトリのルートの絶対パス。
- * カードの中身が決まらない URL は、書いたファイルを添えて投げる
+ * タイトルのない外部サイトの URL は、リンクのまま残す。ない記事と下書きの URL は、書いたファイルを添えて投げる
  */
 export function createLinkCardPlugin({
 	manifest,
@@ -229,7 +244,7 @@ export function createLinkCardPlugin({
 			visit(node, ctx) {
 				const target = matchCardTarget({ ctx, paragraph: node });
 				if (target === undefined) return;
-				let content: CardContent;
+				let content: CardContent | undefined;
 				try {
 					content =
 						target.kind === "post"
@@ -245,6 +260,7 @@ export function createLinkCardPlugin({
 						{ cause: error },
 					);
 				}
+				if (content === undefined) return;
 				ctx.replaceNode(node, toCardElement({ content, href: target.href }));
 			},
 		},
@@ -252,7 +268,7 @@ export function createLinkCardPlugin({
 	});
 }
 
-/** 記事かメモの md 1 ファイルから、カードになる外部サイトの URL（link-cards.json のキー）を書いた順に返す */
+/** 記事かメモの md 1 ファイルから、タイトルがあればカードになる外部サイトの URL（link-cards.json のキー）を書いた順に返す */
 export function findExternalUrls({ source }: { source: string }): string[] {
 	const urls: string[] = [];
 	markdownToHtml(source, {

@@ -1,40 +1,30 @@
 import { type DefaultTreeAdapterMap, html, parse } from "parse5";
 import type { LinkCards } from "../../src/lib/content/link-cards.ts";
+import { getInstagramUsername } from "../../src/lib/markdown/link-card-plugin.ts";
 
-export interface FetchedPage {
+interface FetchedPage {
 	url: string;
 	title: string | undefined;
 }
 
-/** タイトルのない（link-cards.json にないか、title が空の）URL を、渡した順に返す。重複は除く */
-export function urlsWithoutTitle({
-	cards,
-	urls,
-}: {
-	cards: LinkCards;
-	urls: readonly string[];
-}): string[] {
-	return [...new Set(urls)].filter((url) => !cards[url]?.title);
-}
-
 /**
- * 取りに行ったページを足した、新しい link-cards.json。書いてあるタイトルは変えず、取れなかったタイトルは空にする。
- * 差分が安定するよう、URL の順に並べる
+ * 取りに行ったページだけを載せた、新しい link-cards.json。タイトルを取れなかったページは前回のタイトルを残し、
+ * それもなければ載せない。差分が安定するよう、URL の順に並べる
  */
-export function mergeTitles({
-	cards,
+export function buildLinkCards({
 	pages,
+	previous,
 }: {
-	cards: LinkCards;
 	pages: readonly FetchedPage[];
+	previous: LinkCards;
 }): LinkCards {
-	const next = { ...cards };
-	for (const { title = "", url } of pages) {
-		if (!next[url]?.title) next[url] = { title };
+	const sorted = pages.toSorted((a, b) => (a.url < b.url ? -1 : 1));
+	const cards: LinkCards = {};
+	for (const { title, url } of sorted) {
+		const card = title === undefined ? previous[url] : { title };
+		if (card) cards[url] = card;
 	}
-	return Object.fromEntries(
-		Object.entries(next).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
-	);
+	return cards;
 }
 
 function decodeHtml({
@@ -63,13 +53,18 @@ function listElements({ node }: { node: HtmlNode }): HtmlElement[] {
 	]);
 }
 
-/** ページのタイトル。og:title、なければ <title>。どちらも空なら undefined。文字コードが分からなければ投げる */
+/**
+ * カードに出すページのタイトル。og:title、なければ <title>。どちらも空なら undefined。文字コードが分からなければ投げる。
+ * Instagram のユーザーページは (@ユーザー名) までを返し、それがなければ undefined
+ */
 export function readPageTitle({
 	body,
 	contentType,
+	url,
 }: {
 	body: Uint8Array;
 	contentType: string | null;
+	url: string;
 }): string | undefined {
 	const elements = listElements({
 		node: parse(decodeHtml({ body, contentType })),
@@ -96,5 +91,10 @@ export function readPageTitle({
 		.find(Boolean);
 	// 読めないバイトは U+FFFD になる
 	if (found?.includes("\uFFFD")) throw new Error("文字コードが分からない");
-	return found;
+	const username = getInstagramUsername({ href: url });
+	if (found === undefined || username === undefined) return found;
+	// Instagram は、いないユーザーやログインの画面でも 200 を返し、タイトルは「Instagram」などになる
+	const handle = `(@${username})`;
+	const start = found.indexOf(handle);
+	return start === -1 ? undefined : found.slice(0, start + handle.length);
 }

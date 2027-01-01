@@ -7,7 +7,10 @@ export const LINK_CARDS_PATH = "src/data/link-cards.json";
 const LinkCardsSchema = v.pipe(
 	v.string(),
 	v.parseJson(),
-	v.record(v.string(), v.strictObject({ title: v.string() })),
+	v.record(
+		v.string(),
+		v.strictObject({ title: v.pipe(v.string(), v.nonEmpty()) }),
+	),
 );
 
 /** キーは正規化した URL（日本語はパーセントエンコード、`https://example.com` は末尾に / が付く） */

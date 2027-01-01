@@ -49,8 +49,8 @@ const FILES = {
 	[CARDS_PATH]: toCards({
 		"https://example.com/%E6%97%A5%E6%9C%AC?q=%E3%81%82": "日本のページ",
 		"https://example.com/a": "Example",
-		"https://example.com/empty": "",
 		"https://example.com/symbols": "レーン & <b>オイル</b>",
+		"https://www.instagram.com/iwazawa_e/": "Ema Iwazawa (@iwazawa_e)",
 	}),
 	[HELLO_PATH]: toPost({}),
 };
@@ -125,6 +125,26 @@ describe("createLinkCardPlugin", () => {
 		);
 	});
 
+	test("JSON にタイトルのない外部サイトの URL は、リンクのまま残す", async () => {
+		expect(await render({ markdown: "https://example.com/x" })).toBe(
+			'<p><a href="https://example.com/x">https://example.com/x</a></p>',
+		);
+	});
+
+	test.each([
+		"https://www.instagram.com/iwazawa_e/",
+		"https://instagram.com/iwazawa_e",
+		"http://www.instagram.com/Iwazawa_E",
+		"https://www.instagram.com/iwazawa_e/?igsh=abc#a",
+	])(
+		"Instagram のユーザーページ %s は、決まった URL のカードにする",
+		async (markdown) => {
+			expect(await render({ markdown })).toBe(
+				'<a class="link-card" href="https://www.instagram.com/iwazawa_e/"><span class="link-card-body"><span class="link-card-title">Ema Iwazawa (@iwazawa_e)</span><span class="link-card-meta">www.instagram.com</span></span></a>',
+			);
+		},
+	);
+
 	test("このサイトの記事を、タイトル、公開日、既定の画像のカードにする", async () => {
 		const html = await render({
 			markdown: "https://bowling.sendo.page/posts/hello",
@@ -183,15 +203,19 @@ describe("createLinkCardPlugin", () => {
 	});
 
 	test.each([
-		"https://www.instagram.com/sendo_bowling/",
-		"https://instagram.com/sendo_bowling",
-		"<mailto:a@example.com>",
+		"https://www.instagram.com/",
+		"https://www.instagram.com/explore/tags/bowling/",
+		"https://www.instagram.com/stories/iwazawa_e/123/",
+		"mailto:a@example.com",
 		"https://bowling.sendo.page/",
 		"https://bowling.sendo.page/memos",
 		"https://bowling.sendo.page/posts",
 		"https://bowling.sendo.page/posts/page/2",
-	])("%s だけの行は、リンクのまま残す", async (markdown) => {
-		const html = await render({ markdown });
+	])("%s だけの行は、JSON に載っていてもリンクのまま残す", async (url) => {
+		const html = await render({
+			files: { [CARDS_PATH]: toCards({ [url]: "タイトル" }) },
+			markdown: `<${url}>`,
+		});
 
 		expect(html).toContain("<a href=");
 		expect(html).not.toContain("link-card");
@@ -212,16 +236,6 @@ describe("createLinkCardPlugin", () => {
 	});
 
 	test.each([
-		[
-			"JSON にない URL",
-			"https://example.com/x",
-			"https://example.com/x が src/data/link-cards.json にない。pnpm link:fetch を実行する",
-		],
-		[
-			"title が空の URL",
-			"https://example.com/empty",
-			"https://example.com/empty の title が空。src/data/link-cards.json に書く",
-		],
 		[
 			"ない記事",
 			"https://bowling.sendo.page/posts/nope",
@@ -260,6 +274,7 @@ describe("createLinkCardPlugin", () => {
 	test.each([
 		["JSON として読めない", '{ "https://example.com/a": '],
 		["title がない", '{ "https://example.com/a": {} }'],
+		["title が空", '{ "https://example.com/a": { "title": "" } }'],
 		[
 			"知らない項目がある",
 			'{ "https://example.com/a": { "title": "a", "image": "b" } }',
@@ -382,6 +397,20 @@ describe("findExternalUrls", () => {
 
 		expect(findExternalUrls({ source })).toEqual([
 			"https://example.com/%E6%97%A5%E6%9C%AC",
+		]);
+	});
+
+	test("Instagram はユーザーページだけを、書き方によらず同じ URL で返す", () => {
+		const source = [
+			"https://www.instagram.com/iwazawa_e/",
+			"https://instagram.com/Iwazawa_E?igsh=abc",
+			"https://www.instagram.com/explore/tags/bowling/",
+			"https://www.instagram.com/reel/C1a2B3c4D5e/",
+		].join("\n\n");
+
+		expect(findExternalUrls({ source })).toEqual([
+			"https://www.instagram.com/iwazawa_e/",
+			"https://www.instagram.com/iwazawa_e/",
 		]);
 	});
 });
