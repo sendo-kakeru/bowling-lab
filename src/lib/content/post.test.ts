@@ -1,11 +1,13 @@
 import * as v from "valibot";
 import { describe, expect, test } from "vitest";
 import { formatIsoDate } from "../date.ts";
+import { CAT_IMAGE, MANIFEST } from "../test-helpers.ts";
 import {
 	comparePosts,
 	getExcerpt,
 	getToc,
 	PostFrontmatterSchema,
+	parsePostMeta,
 	parsePostSlug,
 	readPublishedAtSource,
 } from "./post.ts";
@@ -141,6 +143,73 @@ describe("readPublishedAtSource", () => {
 		expect(
 			readPublishedAtSource({ source: "publishedAt: 2026-11-15\n" }),
 		).toBeUndefined();
+	});
+});
+
+describe("parsePostMeta", () => {
+	const filePath = "src/content/posts/ten-pin.md";
+	const parse = ({
+		body = "",
+		frontmatter,
+	}: {
+		body?: string;
+		frontmatter: string[];
+	}): ReturnType<typeof parsePostMeta> =>
+		parsePostMeta({
+			filePath,
+			manifest: MANIFEST,
+			source: ["---", ...frontmatter, "---", "", body].join("\n"),
+		});
+
+	test("フロントマターの項目と、本文の最初の画像から決めたサムネイルを返す", () => {
+		const { description, publishedAt, thumbnail, title } = parse({
+			body: "本文\n\n![猫](media:2026/kyoto/cat.jpg)",
+			frontmatter: [
+				"title: 10番ピンが残る理由",
+				"publishedAt: 2026-11-15",
+				"description: 手首の返りを見比べた。",
+			],
+		});
+
+		expect(title).toBe("10番ピンが残る理由");
+		expect(description).toBe("手首の返りを見比べた。");
+		expect(formatIsoDate({ date: publishedAt })).toBe("2026-11-15");
+		expect(thumbnail).toMatchObject({
+			image: { key: CAT_IMAGE.key },
+			source: "body",
+		});
+	});
+
+	test.each([
+		[
+			"知らない項目",
+			["title: 題", "publishedAt: 2026-11-15", "draft: true"],
+			"draft",
+		],
+		[
+			"存在しない日付（YAML は 3 月 2 日に直してしまう）",
+			["title: 題", "publishedAt: 2026-02-30"],
+			"publishedAt",
+		],
+		[
+			"YAML の誤り",
+			['title: "閉じていない', "publishedAt: 2026-11-15"],
+			"quote",
+		],
+		[
+			"manifest にない thumbnail",
+			[
+				"title: 題",
+				"publishedAt: 2026-11-15",
+				"thumbnail: media:2026/nope/x.jpg",
+			],
+			"media:2026/nope/x.jpg",
+		],
+	])("%s は、記事のファイルと誤りを添えて投げる", (_, frontmatter, detail) => {
+		const run = (): unknown => parse({ frontmatter });
+
+		expect(run).toThrow(filePath);
+		expect(run).toThrow(detail);
 	});
 });
 

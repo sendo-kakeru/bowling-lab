@@ -2,7 +2,7 @@
 	"name": "bowling-lab",
 	"type": "module",
 	"version": "0.0.1",
-	"packageManager": "pnpm@12.30.1",
+	"packageManager": "pnpm@12.31.0",
 	"engines": {
 		"node": "26.15.1"
 	},
@@ -12,6 +12,7 @@
 		"preview": "astro preview",
 		"astro": "astro",
 		"lint": "biome check .",
+		"link:fetch": "node scripts/content/link-cards.ts",
 		"media:push": "node scripts/media/push.ts",
 		"memo": "node scripts/content/memo.ts new",
 		"memo:add": "node scripts/content/memo.ts add",
@@ -41,12 +42,13 @@
 	"devDependencies": {
 		"@astrojs/ts-content-mapper": "^0.2.0",
 		"@aws-sdk/client-s3": "^3.1169.0",
-		"@biomejs/biome": "2.6.11",
+		"@biomejs/biome": "2.6.12",
 		"@storybook-astro/framework": "^2.0.0",
 		"@storybook/builder-vite": "^11.0.0",
 		"@types/fontkit": "^2.0.9",
 		"@types/hast": "^3.0.5",
 		"cf": "^1.0.0",
+		"lefthook": "^2.3.3",
 		"storybook": "^11.0.0",
 		"storybook-addon-pseudo-states": "^11.0.0",
 		"typescript": "7.1.2",

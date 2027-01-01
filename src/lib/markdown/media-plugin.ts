@@ -1,5 +1,3 @@
-import { relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { defineMdastPlugin, type MdastPluginDefinition } from "satteri";
 import {
 	getMediaEntry,
@@ -9,12 +7,7 @@ import {
 	toVideoAttributes,
 } from "../media/media.ts";
 import type { MediaManifest } from "../media/media-manifest.ts";
-
-function describeFile({ fileURL }: { fileURL: URL | undefined }): string {
-	return fileURL
-		? relative(process.cwd(), fileURLToPath(fileURL))
-		: "(ファイル不明)";
-}
+import { describeFile } from "./describe-file.ts";
 
 /**
  * Markdown の `![alt](media:...)` を、manifest を引いて `<img>` / `<video>` にする。

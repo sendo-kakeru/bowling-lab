@@ -17,6 +17,7 @@
 			"!pnpm-lock.yaml",
 			"!.claude/settings.local.json",
 			"!public",
+			"!src/data/link-cards.json",
 			"!src/data/media-manifest.json"
 		]
 	},

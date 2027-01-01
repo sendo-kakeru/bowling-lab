@@ -1,4 +1,18 @@
 {
+  "2026-in-review/last-roll.mp4": {
+    "duration": 19.1,
+    "height": 1280,
+    "key": "videos/2026-in-review/last-roll.2785fc.mp4",
+    "poster": "images/2026-in-review/last-roll.2785fc.poster.jpg",
+    "type": "video",
+    "width": 720
+  },
+  "2026-in-review/thumbnail.png": {
+    "height": 2400,
+    "key": "images/2026-in-review/thumbnail.7ba3a5.png",
+    "type": "image",
+    "width": 2400
+  },
   "hello/avatar.png": {
     "height": 1254,
     "key": "images/hello/avatar.85c660.png",

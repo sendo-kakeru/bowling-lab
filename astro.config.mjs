@@ -3,8 +3,11 @@
 import { satteri } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
+import { SITE_ORIGIN } from "./src/consts.ts";
+import { LINK_CARDS_PATH } from "./src/lib/content/link-cards.ts";
 import { embedPlugin } from "./src/lib/markdown/embed.ts";
 import { lineBreakPlugin } from "./src/lib/markdown/line-break-plugin.ts";
+import { createLinkCardPlugin } from "./src/lib/markdown/link-card-plugin.ts";
 import { createMediaPlugin } from "./src/lib/markdown/media-plugin.ts";
 import { sourceDigest } from "./src/lib/markdown/source-digest.ts";
 import { tablePlugin } from "./src/lib/markdown/table-plugin.ts";
@@ -46,13 +49,31 @@ export default defineConfig({
 			weights: [500, 600, 700, 800],
 		},
 	],
-	integrations: [sitemap()],
+	integrations: [
+		sitemap(),
+		{
+			hooks: {
+				// 開発サーバーは md の変更しか見ない。pnpm link:fetch で取れたタイトルをすぐカードに出す
+				"astro:config:setup": ({ addWatchFile }) => {
+					addWatchFile(new URL(LINK_CARDS_PATH, import.meta.url));
+				},
+			},
+			name: "link-cards",
+		},
+	],
 	markdown: {
 		processor: satteri({
 			hastPlugins: [
 				withSourceDigest({
 					path: "./src/lib/markdown/embed.ts",
 					plugin: embedPlugin,
+				}),
+				withSourceDigest({
+					path: "./src/lib/markdown/link-card-plugin.ts",
+					plugin: createLinkCardPlugin({
+						manifest: getMediaManifest(),
+						root: import.meta.dirname,
+					}),
 				}),
 				withSourceDigest({
 					path: "./src/lib/markdown/table-plugin.ts",
@@ -73,7 +94,7 @@ export default defineConfig({
 		// コードは色を付けず、prose.css の明るい地と本文の色で出す（Shiki は style 属性で地の色を上書きする）
 		syntaxHighlight: false,
 	},
-	site: "https://bowling.sendo.page",
+	site: SITE_ORIGIN,
 	// URL は末尾スラッシュなしで統一する（/posts、/posts/page/2）。
 	// 既定のままだと canonical とサイトマップだけ /posts/ になり、サイト内リンクと食い違う。
 	// 出力は posts/index.html のままなので、配信側でもスラッシュなしで返す設定が要る（docs/design/content.md）
